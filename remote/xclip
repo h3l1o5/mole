@@ -27,10 +27,26 @@ fetch_image() {
   curl -sf --max-time "$FETCH_TIMEOUT" --unix-socket "$SOCK" http://x/image
 }
 
-args="$*"
+# Parse flags instead of pattern-matching "$*": callers pass them in either
+# order (Claude Code spawns `xclip -selection clipboard -o -t <type>`).
+selection="" target="" output=0 prev=""
+for arg in "$@"; do
+  case "$prev" in
+    -selection) selection="$arg"; prev=""; continue ;;
+    -t) target="$arg"; prev=""; continue ;;
+  esac
+  case "$arg" in
+    -selection|-t) prev="$arg" ;;
+    -o) output=1 ;;
+  esac
+done
 
-case "$args" in
-  *"-selection clipboard"*"-t TARGETS"*"-o"*)
+if [ "$selection" != "clipboard" ] || [ "$output" != 1 ]; then
+  fallback "$@"
+fi
+
+case "$target" in
+  TARGETS)
     log "intercepting TARGETS query"
     if ! has_socket; then fallback "$@"; fi
     resp="$(fetch_type 2>/dev/null)" || fallback "$@"
@@ -40,7 +56,7 @@ case "$args" in
     fi
     fallback "$@"
     ;;
-  *"-selection clipboard"*"-t image/png"*"-o"*)
+  image/png)
     log "intercepting image/png fetch"
     if ! has_socket; then fallback "$@"; fi
     tmp="$(mktemp)" || fallback "$@"
