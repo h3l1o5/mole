@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/h3l1o5/mole/compare/v0.3.0...v0.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **remote:** match xclip flags in any order ([40af04b](https://github.com/h3l1o5/mole/commit/40af04ba6f992d522550480524cd0d3afe357dc8))
+
 ## [0.3.0](https://github.com/h3l1o5/mole/compare/v0.2.0...v0.3.0) (2026-05-05)
 
 
